@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residência 2026 | Estratégia de Aprovação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+        .tab-active {
+            border-bottom: 2px solid #ea580c;
+            color: #ea580c;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #78716c;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #44403c;
+            border-bottom: 2px solid #d6d3d1;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        /* Markdown Styles for AI Response */
+        .prose p { margin-bottom: 0.5em; }
+        .prose strong { color: #ea580c; }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #ea580c;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone) with Orange/Amber Accents for focus and Teal for calm structure. -->
+    <!-- Application Structure Plan: Dashboard Layout with Tabbed Navigation. 
+         1. 'Estratégia Global': Overview of the timeline relative to Oct 2026.
+         2. 'Métodos de Estudo': Interactive comparison of efficacy (Active Recall vs Passive).
+         3. 'Ciência da Revisão': Interactive Forgetting Curve graph to demonstrate WHY revision is needed.
+         4. 'Planejamento Prático': Concrete scheduling for the user's specific timeline.
+         5. 'Assistente IA': Gemini-powered tools for flashcard generation and strategic advice.
+         This structure moves from "Why" -> "What" -> "How" -> "AI Tools", facilitating deep understanding. -->
+    <!-- Visualization & Content Choices: 
+         - Bar Chart for Study Methods: visually demonstrates the 'High Efficacy' gap of Active Recall/Testing.
+         - Line Chart for Forgetting Curve: classic educational tool, made interactive to show the impact of interventions.
+         - Timeline CSS Grid: To visualize the 2-year journey without SVG.
+         - Interactive Cards: To hide/show detailed 'How-to' text, preventing information overload. 
+         - AI Integration: Uses Gemini API to generate dynamic study content. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="h-8 w-8 bg-orange-600 rounded-md flex items-center justify-center text-white font-bold text-lg">R</div>
+                    <span class="font-bold text-xl tracking-tight text-stone-900">Residência<span class="text-orange-600">2026</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="switchTab('overview')" id="nav-overview" class="tab-active py-5 px-1 transition-colors">Visão Geral</button>
+                    <button onclick="switchTab('methods')" id="nav-methods" class="tab-inactive py-5 px-1 transition-colors">Métodos de Estudo</button>
+                    <button onclick="switchTab('revision')" id="nav-revision" class="tab-inactive py-5 px-1 transition-colors">A Arte da Revisão</button>
+                    <button onclick="switchTab('plan')" id="nav-plan" class="tab-inactive py-5 px-1 transition-colors">O Plano Prático</button>
+                    <button onclick="switchTab('ai-assistant')" id="nav-ai-assistant" class="tab-inactive py-5 px-1 transition-colors flex items-center gap-1">Assistente IA ✨</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                   <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-stone-600">Menu ☰</button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-stone-50 border-b border-stone-200">
+            <button onclick="switchTab('overview')" class="block w-full text-left px-4 py-3 hover:bg-stone-100">Visão Geral</button>
+            <button onclick="switchTab('methods')" class="block w-full text-left px-4 py-3 hover:bg-stone-100">Métodos de Estudo</button>
+            <button onclick="switchTab('revision')" class="block w-full text-left px-4 py-3 hover:bg-stone-100">A Arte da Revisão</button>
+            <button onclick="switchTab('plan')" class="block w-full text-left px-4 py-3 hover:bg-stone-100">O Plano Prático</button>
+            <button onclick="switchTab('ai-assistant')" class="block w-full text-left px-4 py-3 hover:bg-stone-100 font-medium text-orange-600">Assistente IA ✨</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="overview" class="space-y-8 animate-fade-in">
+            <div class="bg-white rounded-xl p-8 card-shadow border border-stone-100">
+                <h1 class="text-3xl font-bold text-stone-900 mb-4">O Cenário: Outubro de 2026</h1>
+                <p class="text-lg text-stone-600 leading-relaxed mb-6">
+                    Você tem um horizonte temporal favorável. A prova será realizada em <strong>Outubro de 2026</strong>. 
+                    Isso significa que você não precisa apenas "sobreviver" ao conteúdo, mas pode <strong>construir uma base sólida</strong>. 
+                    Abaixo está a macroestratégia dividida em fases. O erro mais comum é estudar em 2024/2025 como se a prova fosse amanhã, gerando burnout.
+                </p>
+
+                <!-- Simple Visual Timeline using CSS Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                    <!-- Phase 1 -->
+                    <div class="bg-teal-50 border-l-4 border-teal-500 p-5 rounded-r-lg">
+                        <span class="text-xs font-bold uppercase text-teal-700 tracking-wider">Fase 1: Agora - Dez 2025</span>
+                        <h3 class="font-bold text-lg mt-1 text-stone-800">Construção de Base</h3>
+                        <p class="text-sm text-stone-600 mt-2">Foco em teoria aprofundada, entendimento de fisiopatologia e criação de material de revisão.</p>
+                        <div class="mt-3 flex items-center gap-2 text-xs font-semibold text-teal-800">
+                            <span class="px-2 py-1 bg-teal-200 rounded">80% Teoria</span>
+                            <span class="px-2 py-1 bg-white border border-teal-200 rounded">20% Questões</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded-r-lg">
+                        <span class="text-xs font-bold uppercase text-amber-700 tracking-wider">Fase 2: Jan 2026 - Jun 2026</span>
+                        <h3 class="font-bold text-lg mt-1 text-stone-800">Consolidação</h3>
+                        <p class="text-sm text-stone-600 mt-2">Inversão da polaridade. O estudo passa a ser guiado por questões e as lacunas teóricas são preenchidas.</p>
+                        <div class="mt-3 flex items-center gap-2 text-xs font-semibold text-amber-800">
+                            <span class="px-2 py-1 bg-amber-200 rounded">50% Revisão</span>
+                            <span class="px-2 py-1 bg-white border border-amber-200 rounded">50% Questões</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3 -->
+                    <div class="bg-orange-50 border-l-4 border-orange-600 p-5 rounded-r-lg">
+                        <span class="text-xs font-bold uppercase text-orange-700 tracking-wider">Fase 3: Jul 2026 - Out 2026</span>
+                        <h3 class="font-bold text-lg mt-1 text-stone-800">Sprint Final</h3>
+                        <p class="text-sm text-stone-600 mt-2">Foco total em provas na íntegra, temas incidentes e "decorebas" de curto prazo.</p>
+                        <div class="mt-3 flex items-center gap-2 text-xs font-semibold text-orange-800">
+                            <span class="px-2 py-1 bg-orange-200 rounded">100% Prática</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: STUDY METHODS -->
+        <section id="methods" class="hidden space-y-6">
+            <div class="bg-white rounded-xl p-6 card-shadow border border-stone-100">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">Hierarquia da Eficácia</h2>
+                <p class="text-stone-600 mb-6">
+                    Nem toda hora de estudo vale o mesmo. Baseado em estudos de psicologia cognitiva (Dunlosky et al.), classificamos os métodos abaixo. 
+                    Clique nas barras do gráfico para entender como aplicar.
+                </p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                    <!-- Chart Column -->
+                    <div class="bg-stone-50 rounded-lg p-4">
+                        <div class="chart-container">
+                            <canvas id="methodsChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-stone-400 mt-2">Fonte: Psychological Science in the Public Interest, 14(1), 4–58.</p>
+                    </div>
+
+                    <!-- Details Column -->
+                    <div id="method-details" class="bg-white border border-stone-200 rounded-lg p-6 h-full flex flex-col justify-center">
+                        <div class="text-center space-y-4">
+                            <div class="h-12 w-12 bg-stone-100 rounded-full flex items-center justify-center mx-auto text-2xl">👆</div>
+                            <h3 class="text-xl font-bold text-stone-800">Selecione um método</h3>
+                            <p class="text-stone-500">Clique nas barras do gráfico ao lado para ver: <br><strong>Como Fazer</strong> e <strong>Como Aplicar na Prática</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: REVISION SCIENCE -->
+        <section id="revision" class="hidden space-y-6">
+            <div class="bg-white rounded-xl p-6 card-shadow border border-stone-100">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2">A Curva do Esquecimento</h2>
+                <p class="text-stone-600 mb-6">
+                    Seu cérebro é programado para esquecer o que não é útil. Sem revisão, você perderá 80% do que estudou hoje em uma semana.
+                    Interaja com o gráfico abaixo para ver o impacto da <strong>Repetição Espaçada</strong>.
+                </p>
+
+                <div class="chart-container mb-6">
+                    <canvas id="forgettingCurveChart"></canvas>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 mb-6">
+                    <button onclick="toggleRevision(false)" class="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-md font-medium transition">Ver Sem Revisão</button>
+                    <button onclick="toggleRevision(true)" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-md font-medium transition">Ver Com Revisão Espaçada</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                    <div class="bg-stone-50 p-5 rounded-lg border border-stone-200">
+                        <h3 class="font-bold text-lg text-teal-800 mb-2">A Melhor Maneira: Evocação Espaçada</h3>
+                        <ul class="space-y-3 text-stone-700 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span>
+                                <span><strong>Não releia resumos:</strong> Tentar reler tudo é impossível dado o volume da residência.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span>
+                                <span><strong>Teste-se:</strong> A revisão deve ser um ato de esforço. Tente lembrar antes de olhar a resposta.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span>
+                                <span><strong>Use Flashcards (Anki):</strong> O algoritmo organiza automaticamente as revisões para os momentos críticos de esquecimento.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-stone-50 p-5 rounded-lg border border-stone-200">
+                        <h3 class="font-bold text-lg text-amber-800 mb-2">Como Executar na Prática</h3>
+                        <p class="text-sm text-stone-600 mb-3">
+                            Para o cenário de 2026, você deve criar um "Banco de Ativos" agora.
+                        </p>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-sm bg-white p-2 rounded border border-stone-200">
+                                <span>Dia 0 (Estudo)</span>
+                                <span class="font-bold text-stone-400">Teoria + Criação de Cards</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm bg-white p-2 rounded border border-stone-200">
+                                <span>Dia 1 (24h)</span>
+                                <span class="font-bold text-teal-600">Flashcards (10 min)</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm bg-white p-2 rounded border border-stone-200">
+                                <span>Dia 7 (Semana)</span>
+                                <span class="font-bold text-teal-600">Questões do tema (20 min)</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm bg-white p-2 rounded border border-stone-200">
+                                <span>Dia 30 (Mês)</span>
+                                <span class="font-bold text-teal-600">Simulado cumulativo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: PRACTICAL PLAN -->
+        <section id="plan" class="hidden space-y-6">
+            <div class="bg-white rounded-xl p-8 card-shadow border border-stone-100">
+                <h2 class="text-2xl font-bold text-stone-900 mb-6">Planejamento Prático para Outubro/2026</h2>
+                
+                <div class="space-y-8">
+                    <!-- Step 1 -->
+                    <div class="flex gap-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800 text-white flex items-center justify-center font-bold flex-shrink-0">1</div>
+                            <div class="h-full w-0.5 bg-stone-200 my-2"></div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">A Regra 24-7-30 (Adaptada)</h3>
+                            <p class="text-stone-600 text-sm mt-1">
+                                Não tente seguir rigidamente a tabela 24/7/30 em planilha, pois ela se torna insustentável em 6 meses.
+                                Ao invés disso, use a tecnologia ou o <strong>Método dos Ciclos</strong>.
+                            </p>
+                            <div class="mt-3 bg-stone-50 p-4 rounded-lg border border-stone-200">
+                                <h4 class="font-semibold text-sm text-stone-800 mb-2">Sugestão de Rotina (Sustentável a Longo Prazo):</h4>
+                                <ul class="text-sm text-stone-600 space-y-2">
+                                    <li><strong>Seg-Sex:</strong> Estudo de matéria nova + 30 min de Anki (Revisão Diária).</li>
+                                    <li><strong>Sábado:</strong> Revisão Semanal (apenas questões dos assuntos vistos na semana).</li>
+                                    <li><strong>Domingo:</strong> Descanso ou Simulado Leve (Revisão Geral).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex gap-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800 text-white flex items-center justify-center font-bold flex-shrink-0">2</div>
+                            <div class="h-full w-0.5 bg-stone-200 my-2"></div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">Revisão por Questões (Engenharia Reversa)</h3>
+                            <p class="text-stone-600 text-sm mt-1">
+                                A maneira mais eficaz de revisar. Não comece lendo. Comece errando.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                                <div class="p-3 border border-red-200 bg-red-50 rounded">
+                                    <span class="block font-bold text-red-700 text-xs uppercase mb-1">Passo A</span>
+                                    <span class="text-sm">Faça 10 questões do tema antigo.</span>
+                                </div>
+                                <div class="p-3 border border-green-200 bg-green-50 rounded">
+                                    <span class="block font-bold text-green-700 text-xs uppercase mb-1">Passo B</span>
+                                    <span class="text-sm">Leia o comentário APENAS do que errou.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex gap-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800 text-white flex items-center justify-center font-bold flex-shrink-0">3</div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">O Caderno de Erros Digital</h3>
+                            <p class="text-stone-600 text-sm mt-1">
+                                Para outubro de 2026, seu maior ativo será seu histórico de erros.
+                            </p>
+                            <p class="text-sm mt-2 p-3 bg-blue-50 text-blue-800 rounded border border-blue-100">
+                                <strong>Ação Prática:</strong> Toda vez que errar uma questão por falta de conhecimento, crie UM flashcard ou adicione UMA linha no seu resumo digital. Revise isso periodicamente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: AI ASSISTANT -->
+        <section id="ai-assistant" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-8 card-shadow border border-orange-100">
+                <h2 class="text-2xl font-bold text-stone-900 mb-2 flex items-center gap-2">
+                    Assistente de Estudos Inteligente <span class="text-2xl">✨</span>
+                </h2>
+                <p class="text-stone-600 mb-8">
+                    Utilize o poder da Inteligência Artificial do Google Gemini para acelerar sua preparação. Gere materiais de estudo ativos ou peça conselhos estratégicos.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Tool 1: Flashcard Generator -->
+                    <div class="bg-white p-6 rounded-lg border border-stone-200 shadow-sm flex flex-col h-full">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                <span class="bg-teal-100 text-teal-700 p-1.5 rounded text-sm">Ferramenta 1</span>
+                                Gerador de Flashcards (Anki)
+                            </h3>
+                            <p class="text-sm text-stone-500 mt-1">Digite um tema (ex: "Tratamento da HAS") e a IA criará uma carta perfeita para revisão.</p>
+                        </div>
+                        
+                        <div class="space-y-3 flex-grow">
+                            <input type="text" id="flashcard-topic" placeholder="Digite o tema aqui..." class="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <button onclick="generateFlashcard()" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-medium transition flex justify-center items-center gap-2">
+                                <span id="flashcard-btn-text">Gerar Flashcard ✨</span>
+                                <div id="flashcard-loader" class="loader hidden"></div>
+                            </button>
+                        </div>
+
+                        <div id="flashcard-result" class="mt-6 hidden bg-stone-50 p-4 rounded border border-stone-200 text-left">
+                            <div class="mb-3 pb-3 border-b border-stone-200">
+                                <span class="text-xs font-bold text-stone-400 uppercase tracking-wide">Frente (Pergunta)</span>
+                                <p id="flashcard-front" class="font-semibold text-stone-900 mt-1 text-lg"></p>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-stone-400 uppercase tracking-wide">Verso (Resposta)</span>
+                                <div id="flashcard-back" class="text-stone-700 mt-1 prose prose-sm max-w-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tool 2: Strategy Coach -->
+                    <div class="bg-white p-6 rounded-lg border border-stone-200 shadow-sm flex flex-col h-full">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                <span class="bg-amber-100 text-amber-700 p-1.5 rounded text-sm">Ferramenta 2</span>
+                                Coach Estratégico
+                            </h3>
+                            <p class="text-sm text-stone-500 mt-1">Está travado? Digite sua dificuldade e receba um conselho estratégico baseado em evidências.</p>
+                        </div>
+                        
+                        <div class="space-y-3 flex-grow">
+                            <textarea id="coach-query" rows="2" placeholder="Ex: Não consigo me concentrar lendo apostila..." class="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none resize-none"></textarea>
+                            <button onclick="askCoach()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium transition flex justify-center items-center gap-2">
+                                <span id="coach-btn-text">Pedir Conselho ✨</span>
+                                <div id="coach-loader" class="loader hidden" style="border-top-color: white;"></div>
+                            </button>
+                        </div>
+
+                        <div id="coach-result" class="mt-6 hidden bg-stone-50 p-4 rounded border border-stone-200 text-left">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl mt-1">💡</div>
+                                <div id="coach-response" class="text-stone-700 prose prose-sm max-w-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-100 border-t border-stone-200 mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-stone-500 text-sm">
+            <p>Planejamento para Residência Médica • Foco Outubro 2026</p>
+            <p class="mt-2">Baseado em evidências de aprendizado cognitivo & Google Gemini.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Gemini API Configuration ---
+        const apiKey = ""; // Environment variable handled by runtime
+        const model = "gemini-2.5-flash-preview-09-2025";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+        // Generic API Call Function
+        async function callGemini(promptText) {
+            try {
+                const response = await fetch(`${apiUrl}?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("Gemini API Failed:", error);
+                return "Erro ao conectar com a IA. Por favor, tente novamente em alguns segundos.";
+            }
+        }
+
+        // --- AI Feature 1: Flashcard Generator ---
+        async function generateFlashcard() {
+            const topic = document.getElementById('flashcard-topic').value;
+            if (!topic) return alert("Por favor, digite um tema.");
+
+            // UI Loading State
+            const btnText = document.getElementById('flashcard-btn-text');
+            const loader = document.getElementById('flashcard-loader');
+            const resultArea = document.getElementById('flashcard-result');
+            
+            btnText.classList.add('hidden');
+            loader.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+
+            // Specialized Prompt
+            const prompt = `Você é um preceptor exigente de residência médica. Crie UM flashcard de alta complexidade (nível prova de residência R1/R3) sobre o tema: "${topic}".
+            
+            Regras de Formatação:
+            1. Retorne APENAS um objeto JSON válido (sem markdown, sem crase) com duas chaves: "pergunta" e "resposta".
+            2. A "pergunta" deve ser um caso clínico curto ou uma pergunta direta difícil.
+            3. A "resposta" deve ser objetiva, explicando o porquê.
+            
+            Exemplo de saída desejada: {"pergunta": "...", "resposta": "..."}`;
+
+            try {
+                const rawText = await callGemini(prompt);
+                
+                // Clean markdown if AI adds it
+                const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+                const data = JSON.parse(cleanJson);
+
+                document.getElementById('flashcard-front').textContent = data.pergunta;
+                document.getElementById('flashcard-back').innerHTML = marked.parse(data.resposta);
+                resultArea.classList.remove('hidden');
+            } catch (e) {
+                alert("Erro ao gerar flashcard. Tente novamente.");
+            } finally {
+                btnText.classList.remove('hidden');
+                loader.classList.add('hidden');
+            }
+        }
+
+        // --- AI Feature 2: Strategy Coach ---
+        async function askCoach() {
+            const query = document.getElementById('coach-query').value;
+            if (!query) return alert("Por favor, digite sua dúvida.");
+
+            // UI Loading State
+            const btnText = document.getElementById('coach-btn-text');
+            const loader = document.getElementById('coach-loader');
+            const resultArea = document.getElementById('coach-result');
+
+            btnText.classList.add('hidden');
+            loader.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+
+            const prompt = `Você é um mentor especialista em aprovação em residência médica, focado em metodologias ativas (Active Recall, Spaced Repetition) e alta performance. O aluno está se preparando para 2026.
+            
+            Dúvida do aluno: "${query}"
+            
+            Dê um conselho curto, empático mas firme. Use bullet points se necessário. Foque na prática e não na teoria.`;
+
+            const responseText = await callGemini(prompt);
+            
+            document.getElementById('coach-response').innerHTML = marked.parse(responseText);
+            resultArea.classList.remove('hidden');
+
+            btnText.classList.remove('hidden');
+            loader.classList.add('hidden');
+        }
+
+        // --- Existing App Logic ---
+        
+        // State Management
+        const state = {
+            currentTab: 'overview',
+            revisionEnabled: false,
+            charts: {}
+        };
+
+        // Navigation Logic
+        function switchTab(tabId) {
+            // Update UI State
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Update Buttons
+            document.querySelectorAll('nav button').forEach(btn => {
+                if(btn.id === `nav-${tabId}`) {
+                    btn.classList.remove('tab-inactive');
+                    btn.classList.add('tab-active');
+                } else {
+                    btn.classList.add('tab-inactive');
+                    btn.classList.remove('tab-active');
+                }
+            });
+
+            // Trigger Charts if needed
+            if (tabId === 'methods' && !state.charts.methods) initMethodsChart();
+            if (tabId === 'revision' && !state.charts.revision) initRevisionChart();
+
+            state.currentTab = tabId;
+        }
+
+        // --- Data & Logic for Section 2 (Methods) ---
+        const methodsData = [
+            { 
+                label: 'Testes Práticos / Questões', 
+                score: 95, 
+                color: '#ea580c',
+                desc: 'Realizar questões de provas anteriores ou simulados sem consulta.',
+                how: 'Separe 20 questões do tema estudado. Faça sem consulta. Corrija imediatamente.',
+                apply: 'Use bancos de questões. Filtre por temas. O erro é pedagógico aqui.'
+            },
+            { 
+                label: 'Prática Distribuída (Espaçada)', 
+                score: 90, 
+                color: '#f97316',
+                desc: 'Distribuir o estudo ao longo do tempo em vez de "maratonar" tudo de uma vez.',
+                how: 'Não estude Cardiologia por 1 semana seguida. Estude cardio na seg, pneumo na terça, revise cardio na quarta.',
+                apply: 'Monte um cronograma que revisita temas a cada 7 ou 15 dias.'
+            },
+            { 
+                label: 'Estudo Intercalado', 
+                score: 75, 
+                color: '#fbbf24',
+                desc: 'Alternar matérias durante uma sessão de estudo.',
+                how: 'Estude 1h de Clínica Médica e troque para 1h de Preventiva.',
+                apply: 'Isso evita a "ilusão de competência" onde o cérebro entra no piloto automático.'
+            },
+            { 
+                label: 'Auto-explicação', 
+                score: 60, 
+                color: '#a8a29e',
+                desc: 'Explicar o conteúdo para si mesmo ou para uma "criança imaginária".',
+                how: 'Ao terminar um parágrafo, olhe para o lado e explique em voz alta o que entendeu.',
+                apply: 'Ótimo para conceitos complexos de fisiologia.'
+            },
+            { 
+                label: 'Releitura / Grifar', 
+                score: 20, 
+                color: '#d6d3d1',
+                desc: 'Passividade. Baixa retenção a longo prazo.',
+                how: 'Apenas ler o livro ou pintar o texto.',
+                apply: 'Use apenas como primeiro contato, NUNCA como método de revisão ou estudo profundo.'
+            }
+        ];
+
+        function initMethodsChart() {
+            const ctx = document.getElementById('methodsChart').getContext('2d');
+            state.charts.methods = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: methodsData.map(d => d.label),
+                    datasets: [{
+                        label: 'Eficácia (0-100)',
+                        data: methodsData.map(d => d.score),
+                        backgroundColor: methodsData.map(d => d.color),
+                        borderRadius: 6,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false } // Custom click interaction instead
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 100, grid: { display: false } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            updateMethodDetails(index);
+                        }
+                    }
+                }
+            });
+            // Init with first item
+            updateMethodDetails(0);
+        }
+
+        function updateMethodDetails(index) {
+            const data = methodsData[index];
+            const container = document.getElementById('method-details');
+            
+            container.innerHTML = `
+                <div class="animate-fade-in text-left h-full flex flex-col">
+                    <div class="mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider" style="background-color: ${data.color}">
+                            Eficácia: ${data.score < 50 ? 'Baixa' : data.score < 80 ? 'Média' : 'Alta'}
+                        </span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-stone-900 mb-2">${data.label}</h3>
+                    <p class="text-stone-600 mb-6 italic border-l-4 border-stone-200 pl-3">${data.desc}</p>
+                    
+                    <div class="mt-auto space-y-4">
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-stone-800 text-sm mb-1">🛠 Como Fazer</h4>
+                            <p class="text-sm text-stone-600">${data.how}</p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-stone-800 text-sm mb-1">📅 Na Prática (Rumo a 2026)</h4>
+                            <p class="text-sm text-stone-600">${data.apply}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Data & Logic for Section 3 (Revision) ---
+        function initRevisionChart() {
+            const ctx = document.getElementById('forgettingCurveChart').getContext('2d');
+            
+            // Generate Data Points (Days 0 to 30)
+            const days = Array.from({length: 31}, (_, i) => i);
+            
+            // Ebbinghaus Curve approx: R = e^(-t/S)
+            const noRevisionData = days.map(d => {
+                if (d === 0) return 100;
+                return 100 * Math.exp(-d/3); // Quick decay
+            });
+
+            // Spaced Revision Logic
+            let currentRet = 100;
+            const revisionData = days.map(d => {
+                if (d === 0) return 100;
+                if (d === 1) return 100; // First review
+                if (d === 7) return 100; // Second review
+                
+                // Decay logic depending on last review
+                let decayFactor = 3; // fast
+                let daysSince = d;
+                
+                if (d > 1 && d < 7) {
+                    decayFactor = 8; // Slower after 1st review
+                    daysSince = d - 1;
+                    return 100 * Math.exp(-daysSince/decayFactor);
+                }
+                
+                if (d > 7) {
+                    decayFactor = 20; // Much slower after 2nd review
+                    daysSince = d - 7;
+                    return 100 * Math.exp(-daysSince/decayFactor);
+                }
+                
+                return 100 * Math.exp(-d/3);
+            });
+
+            state.charts.revision = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Sem Revisão',
+                            data: noRevisionData,
+                            borderColor: '#a8a29e', // stone-400
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Com Revisão Espaçada',
+                            data: revisionData, // Start hidden or overlay? 
+                            borderColor: '#0d9488', // teal-600
+                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: (ctx) => [1, 7, 30].includes(ctx.dataIndex) ? 6 : 0,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#0d9488',
+                            pointBorderWidth: 2,
+                            tension: 0.4,
+                            hidden: true // Start hidden
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'Retenção de Memória (%)' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Dias após o estudo' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return Math.round(context.raw) + '% Retido';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleRevision(show) {
+            const chart = state.charts.revision;
+            if (!chart) return;
+            
+            chart.data.datasets[0].hidden = false;
+            chart.data.datasets[0].borderColor = show ? '#e7e5e4' : '#a8a29e'; 
+            
+            chart.data.datasets[1].hidden = !show;
+            chart.update();
+        }
+
+        // Initialize animation styles
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+            .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        `;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+</html>
+
+
